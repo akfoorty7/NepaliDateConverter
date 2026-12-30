@@ -1,21 +1,48 @@
-# Date Converter
+# Nepali Date Converter
 
-A simple Flutter application to convert dates between AD (Gregorian) and BS (Bikram Sambat) calendars using the Nepali Utils package.
+A small Flutter app that converts dates between the Gregorian (AD) and Bikram
+Sambat (BS) calendars. Conversion is done by the
+[nepali_utils](https://pub.dev/packages/nepali_utils) package.
 
-## Features
+## Example
 
-- Converts dates between AD (Gregorian) and BS (Bikram Sambat) calendars.
-- Provides a user-friendly interface to select the conversion type and input the date.
+| AD         | BS         |
+| ---------- | ---------- |
+| 2023-04-14 | 2080-01-01 |
+| 2024-04-13 | 2081-01-01 |
 
-## Dependencies
+Enter dates as `YYYY-MM-DD`. Incomplete input is ignored, and dates that don't
+exist show an error.
 
-- [flutter](https://pub.dev/packages/flutter): Flutter SDK for building native applications for Android, iOS, and web.
-- [nepali_utils](https://pub.dev/packages/nepali_utils): A Flutter package to perform various Nepali date (Bikram Sambat) utility operations.
+## Getting started
 
-## Getting Started
+You need [Flutter](https://docs.flutter.dev/get-started/install) with Dart 3.2.4
+or later.
 
-1. Make sure you have Flutter installed. For installation instructions, visit [Flutter Docs](https://flutter.dev/docs/get-started/install).
-2. Clone this repository:
+```bash
+git clone https://github.com/akfoorty7/NepaliDateConverter.git
+cd NepaliDateConverter
+make setup
+make run
+```
 
-   ```bash
-   git clone https://github.com/akfoorty7/NepaliDateConverter.git
+Without `make`, use `flutter pub get` and `flutter run`.
+
+## Development
+
+Run `make help` to list every command. Before opening a pull request, run:
+
+```bash
+make format
+make check
+```
+
+- `lib/date_conversion.dart`: input checks and conversion
+- `lib/main.dart`: the app's interface
+- `test/`: conversion and interface tests
+
+Bug reports and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)
