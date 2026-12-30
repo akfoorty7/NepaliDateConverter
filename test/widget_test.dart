@@ -1,30 +1,42 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:nepalidateconverter/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('converts AD to BS by default', (tester) async {
+    await tester.pumpWidget(const DateConverter());
+    await tester.enterText(find.byType(TextField), '2024-04-13');
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Date (BS): 2081-01-01'), findsOneWidget);
+  });
+
+  testWidgets('converts BS to AD after switching direction', (tester) async {
+    await tester.pumpWidget(const DateConverter());
+    await tester.tap(find.text('AD to BS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BS to AD').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '2081-01-01');
+    await tester.pump();
+
+    expect(find.text('Date (AD): 2024-04-13'), findsOneWidget);
+  });
+
+  testWidgets('does not crash on partial input', (tester) async {
+    await tester.pumpWidget(const DateConverter());
+    await tester.enterText(find.byType(TextField), '2');
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Enter a valid date'), findsNothing);
+  });
+
+  testWidgets('shows an error for a date that does not exist', (tester) async {
+    await tester.pumpWidget(const DateConverter());
+    await tester.enterText(find.byType(TextField), '2023-02-29');
+    await tester.pump();
+
+    expect(find.text('Enter a valid date'), findsOneWidget);
   });
 }

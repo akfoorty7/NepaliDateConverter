@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:nepali_utils/nepali_utils.dart';
+
+import 'date_conversion.dart';
 
 void main() {
-  NepaliUtils(Language.english); // Set the default language to English
-  runApp( DateConverter());
+  runApp(const DateConverter());
 }
 
 class DateConverter extends StatelessWidget {
-  const DateConverter({Key? key}) : super(key: key);
+  const DateConverter({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,118 +15,92 @@ class DateConverter extends StatelessWidget {
       title: 'Date Converter',
       theme: ThemeData.dark(),
       debugShowCheckedModeBanner: false,
-      home: const MyHomePage(),
+      home: const ConverterPage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({Key? key}) : super(key: key);
+enum Direction {
+  adToBs('AD to BS', 'AD', 'BS'),
+  bsToAd('BS to AD', 'BS', 'AD');
 
-  @override
-  _MyHomePageState createState() => _MyHomePageState();
+  const Direction(this.label, this.from, this.to);
+
+  final String label;
+  final String from;
+  final String to;
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  final List<String> _items = ['AD to BS', 'BS to AD'];
-  String? _selectedItem;
-  bool _isAD = true;
-  DateTime _dateTime = DateTime.now();
-  NepaliDateTime _nepaliDateTime = NepaliDateTime.now();
+class ConverterPage extends StatefulWidget {
+  const ConverterPage({super.key});
 
+  @override
+  State<ConverterPage> createState() => _ConverterPageState();
+}
 
+class _ConverterPageState extends State<ConverterPage> {
+  final TextEditingController _controller = TextEditingController();
+  Direction _direction = Direction.adToBs;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final input = _controller.text.trim();
+    final result =
+        _direction == Direction.adToBs ? adToBs(input) : bsToAd(input);
+    // Wait for a full-length date before reporting an error.
+    final showError = input.length >= 10 && result == null;
+
     return Scaffold(
       backgroundColor: Colors.indigo,
       appBar: AppBar(
         title: const Text('Date Converter'),
         backgroundColor: Colors.blue,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButton<String>(
-              value: _selectedItem,
-              items: _items
-                  .map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
-                );
-              })
-                  .toList(),
-              onChanged: (String? value) {
+            DropdownButton<Direction>(
+              value: _direction,
+              isExpanded: true,
+              items: [
+                for (final direction in Direction.values)
+                  DropdownMenuItem(
+                    value: direction,
+                    child: Text(direction.label),
+                  ),
+              ],
+              onChanged: (direction) {
+                if (direction == null) return;
                 setState(() {
-                  _selectedItem = value!;
-                  if (value == 'AD to BS') {
-                    _isAD = true;
-                  } else {
-                    _isAD = false;
-                  }
+                  _direction = direction;
+                  _controller.clear();
                 });
               },
             ),
-            const SizedBox(height: 16.0),
-            if (_isAD)
-              Text(
-                ' Date(AD): \n${NepaliDateFormat('yyyy-MM-dd').format(NepaliDateTime.parse(_dateTime.toString()))}',
-                style: const TextStyle(fontSize: 16.0),
-              )
-            else
-              Text(
-                ' Date(BS):\n ${NepaliDateFormat('yyyy-MM-dd').format(NepaliDateTime.parse(_nepaliDateTime.toString()))}',
-                style: const TextStyle(fontSize: 16.0),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(
+                labelText: 'Enter ${_direction.from} date',
+                hintText: 'YYYY-MM-DD',
+                errorText: showError ? 'Enter a valid date' : null,
               ),
-            const SizedBox(height: 16.0),
-            if (_isAD)
-              Column(
-                children: [
-                  TextField(
-                    decoration: const InputDecoration(labelText: 'Enter AD Date'),
-                    onChanged: (value) {
-                      if (value.isNotEmpty) {
-                        setState(() {
-                          _dateTime = DateTime.parse(value);
-                          _nepaliDateTime = _dateTime.toNepaliDateTime();
-                        });
-                      }
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: Text(
-                      ' Date(BS):\n ${NepaliDateFormat('yyyy-MM-dd').format(NepaliDateTime.parse(_nepaliDateTime.toString()))}',
-                      style: const TextStyle(fontSize: 16.0),
-                    ),
-                  )
-                ],
-              )
-            else
-              Column(
-                children: [
-                  TextField(
-                    decoration: const InputDecoration(labelText: 'Enter BS Date'),
-                    onChanged: (value) {
-                      if (value.isNotEmpty) {
-                        setState(() {
-                          _nepaliDateTime = NepaliDateTime.parse(value);
-                          _dateTime = _nepaliDateTime.toDateTime();
-                        });
-                      }
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(30),
-                    child: Text(
-                      ' Date(AD): \n${NepaliDateFormat('yyyy-MM-dd').format(NepaliDateTime.parse(_dateTime.toString()))}',
-                      style: const TextStyle(fontSize: 16.0),
-                    ),
-                  )
-                ],
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 32),
+            if (result != null)
+              Text(
+                'Date (${_direction.to}): $result',
+                style: const TextStyle(fontSize: 20),
               ),
           ],
         ),
